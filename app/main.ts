@@ -7,6 +7,10 @@ const rl = createInterface({
 
 function showInitialInput() {
   rl.question("$ ", (command) => {
+    if (command === "exit") {
+      rl.close();
+      return;
+    }
     showNotFound(command);
   });
 }
