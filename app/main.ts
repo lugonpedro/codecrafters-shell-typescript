@@ -5,7 +5,15 @@ const rl = createInterface({
   output: process.stdout,
 });
 
-rl.question("$ ", (command) => {
+function showInitialInput() {
+  rl.question("$ ", (command) => {
+    showNotFound(command);
+  });
+}
+
+function showNotFound(command: string) {
   console.log(`${command}: command not found`);
-  rl.close();
-});
+  showInitialInput();
+}
+
+showInitialInput();
