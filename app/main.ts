@@ -9,6 +9,30 @@ const rl = createInterface({
 
 const builtinCommands: string[] = ["exit", "echo", "type"];
 
+function searchExecutableFiles(command: string) {
+  const trimmedCommand = command.trim();
+
+  if (!trimmedCommand) {
+    return;
+  }
+
+  const dirs = process.env.PATH!.split(path.delimiter);
+
+  for (const dir of dirs) {
+    const fullPath = path.join(dir, command);
+
+    if (fs.existsSync(fullPath)) {
+      try {
+        fs.accessSync(fullPath, fs.constants.X_OK);
+        console.log(`${command} is ${fullPath}`);
+        return;
+      } catch {}
+    }
+  }
+
+  console.log(`${command}: not found`);
+}
+
 function showInitialInput() {
   rl.question("$ ", (command) => {
     if (command === builtinCommands[0]) {
@@ -36,37 +60,9 @@ function showInitialInput() {
       return;
     }
 
-    showNotFound(command);
+    console.log(`${command}: command not found`);
+    showInitialInput();
   });
-}
-
-function showNotFound(command: string) {
-  console.log(`${command}: command not found`);
-  showInitialInput();
-}
-
-function searchExecutableFiles(command: string) {
-  const trimmedCommand = command.trim();
-
-  if (!trimmedCommand) {
-    return;
-  }
-
-  const dirs = process.env.PATH!.split(path.delimiter);
-
-  for (const dir of dirs) {
-    const fullPath = path.join(dir, command);
-
-    if (fs.existsSync(fullPath)) {
-      try {
-        fs.accessSync(fullPath, fs.constants.X_OK);
-        console.log(`${command} is ${fullPath}`);
-        return;
-      } catch {}
-    }
-  }
-
-  console.log(`${command}: not found`);
 }
 
 showInitialInput();
