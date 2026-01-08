@@ -11,6 +11,13 @@ function showInitialInput() {
       rl.close();
       return;
     }
+
+    if(command.startsWith("echo ")) {
+      console.log(`${command.substring(5)}`);
+      showInitialInput();
+      return;
+    }
+
     showNotFound(command);
   });
 }
