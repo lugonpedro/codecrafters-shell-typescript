@@ -1,0 +1,1 @@
+export const builtinCommands: string[] = ["exit", "echo", "type"];

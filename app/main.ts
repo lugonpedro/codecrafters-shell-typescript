@@ -1,34 +1,10 @@
-import path from "path";
-import fs from "fs";
-import { createInterface } from "readline";
 import { spawn } from "child_process";
-
-const rl = createInterface({
-  input: process.stdin,
-  output: process.stdout,
-});
-
-const builtinCommands: string[] = ["exit", "echo", "type"];
-
-function searchExecutableFiles(command: string): string | null {
-  const trimmedCommand = command.trim();
-  if (!trimmedCommand) return null;
-
-  const dirs = process.env.PATH!.split(path.delimiter);
-
-  for (const dir of dirs) {
-    const fullPath = path.join(dir, trimmedCommand);
-
-    if (fs.existsSync(fullPath)) {
-      try {
-        fs.accessSync(fullPath, fs.constants.X_OK);
-        return fullPath;
-      } catch {}
-    }
-  }
-
-  return null;
-}
+import { rl } from "./interface";
+import { builtinCommands } from "./commands";
+import exitCommand from "./commands/exit";
+import echoCommand from "./commands/echo";
+import typeCommand from "./commands/type";
+import searchExecutableFiles from "./helpers/searchExecutableFiles";
 
 async function runExternalCommand(input: string) {
   const parts = input.trim().split(/\s+/);
@@ -53,38 +29,18 @@ async function runExternalCommand(input: string) {
   return;
 }
 
-function startProgram() {
+export function startProgram() {
   rl.question("$ ", (userInput) => {
     if (userInput === builtinCommands[0]) {
-      rl.close();
-      return;
+      exitCommand();
     }
 
     if (userInput.startsWith(`${builtinCommands[1]} `)) {
-      console.log(`${userInput.substring(5)}`);
-      startProgram();
-      return;
+      echoCommand(userInput);
     }
 
     if (userInput.startsWith(`${builtinCommands[2]} `)) {
-      const command = userInput.substring(5);
-
-      if (builtinCommands.includes(command)) {
-        console.log(`${command} is a shell builtin`);
-        startProgram();
-        return;
-      }
-
-      const fullPath = searchExecutableFiles(command);
-      if (!fullPath) {
-        console.log(`${command}: not found`);
-        startProgram();
-        return;
-      }
-
-      console.log(`${command} is ${fullPath}`);
-      startProgram();
-      return;
+      typeCommand(userInput);
     }
 
     runExternalCommand(userInput);
